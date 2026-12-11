@@ -8,14 +8,14 @@ O objetivo do projeto é configurar manualmente, via Console Web da AWS, uma inf
 
 ## 1. Resumo da Arquitetura Provisionada
 
-| Recurso | Nome Sugerido | Configuração Principal |
+| Recurso | Nome Utilizado | Configuração Principal |
 | :--- | :--- | :--- |
 | **VPC** | `vpc-lab` | Bloco CIDR `10.0.0.0/16` |
 | **Sub-rede Pública** | `subnet-publica-lab` | Bloco CIDR `10.0.1.0/24` com atribuição automática de IPv4 público |
 | **Internet Gateway** | `igw-lab` | Anexado à `vpc-lab` |
 | **Tabela de Rotas** | `rt-publica-lab` | Rota padrão `0.0.0.0/0` apontando para o `igw-lab`, associada à `subnet-publica-lab` |
-| **Security Group** | `sg-ssh-lab` | Regra de entrada liberando SSH (porta `22`) exclusivamente para `My IP` (`/32`) |
-| **Instância EC2** | `ec2-lab` | AMI Amazon Linux 2, tipo elegível ao Free Tier (`t2.micro` / `t3.micro`), acesso via par de chaves `.pem` |
+| **Security Group** | `ssh-lab-sg` | Regra de entrada liberando SSH (porta `22`) exclusivamente para `My IP` (`/32`) |
+| **Instância EC2** | `ec2-lab` | AMI Amazon Linux 2023, tipo elegível ao Free Tier (`t3.micro`), acesso via par de chaves `.pem` |
 
 ---
 
@@ -37,7 +37,7 @@ A **Tabela de Rotas** contém o conjunto de regras que determina para onde o tr�
 O **Security Group** atua como um firewall virtual *stateful* (com estado) aplicado no nível da interface de rede da instância EC2, controlando o tráfego de entrada (*Inbound*) e de saída (*Outbound*). Por ser *stateful*, o tráfego de resposta de uma conexão de entrada autorizada é permitido automaticamente. Neste ambiente, a restrição da porta `22` (SSH) exclusivamente para o IP público da máquina administradora (`My IP`) aplica o princípio do menor privilégio, evitando expor o serviço de administração remota a tentativas de acesso não autorizadas de terceiros.
 
 ### 2.6. Instância EC2 (Elastic Compute Cloud)
-A **instância EC2** representa a camada de computação do ambiente: um servidor virtual executado na infraestrutura da AWS com o sistema operacional **Amazon Linux 2**. Inserida na sub-rede pública e protegida pelo Security Group criado, a instância utiliza criptografia assimétrica (par de chaves `.pem`) para autenticar o usuário `ec2-user` via protocolo SSH, dispensando o uso de senhas convencionais.
+A **instância EC2** representa a camada de computação do ambiente: um servidor virtual executado na infraestrutura da AWS com o sistema operacional **Amazon Linux 2023**. Inserida na sub-rede pública e protegida pelo Security Group criado, a instância utiliza criptografia assimétrica (par de chaves `.pem`) para autenticar o usuário `ec2-user` via protocolo SSH, dispensando o uso de senhas convencionais.
 
 ### 2.7. Fluxo Completo de Conexão
 Quando o comando SSH é executado no terminal local, a requisição sai pela internet até o IP público da instância, entra na VPC pelo **Internet Gateway**, é encaminhada à **sub-rede pública** conforme a **Tabela de Rotas**, passa pela validação de origem e porta do **Security Group** e, por fim, é autenticada pelo serviço SSH da **instância EC2** por meio da chave privada `.pem`.
@@ -45,8 +45,6 @@ Quando o comando SSH é executado no terminal local, a requisição sai pela int
 ---
 
 ## 3. Evidências de Execução
-
-> **Instrução:** Crie uma pasta chamada `prints` na raiz do repositório, salve suas capturas de tela com os nomes indicados abaixo (ou ajuste os caminhos) e remova esta nota antes de enviar.
 
 ### 3.1. VPC Criada
 ![VPC criada](./prints/01-vpc.png)
@@ -67,8 +65,7 @@ Quando o comando SSH é executado no terminal local, a requisição sai pela int
 Comando utilizado para validação no terminal:
 
 ```bash
-chmod 400 chave-lab.pem
-ssh -i chave-lab.pem ec2-user@<IP_PUBLICO_DA_INSTANCIA>
+ssh -i chave-lab.pem ec2-user@18.222.230.255
 ```
 
 ![Acesso SSH funcionando](./prints/06-acesso-ssh.png)
@@ -81,4 +78,4 @@ Todos os recursos foram provisionados manualmente pelo Console Web da AWS, valid
 
 ---
 **Autor(a):** Kayro Rafael Freitas Brasil  
-**Data:** 11/2026
+**Data:** 12/2026
